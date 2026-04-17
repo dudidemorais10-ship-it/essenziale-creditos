@@ -708,10 +708,14 @@ async function enviarARiesgos() {
 
   // Armar resumen de artículos
   const arts = [];
-  document.querySelectorAll('.art-row').forEach(tr => {
-    const desc = tr.querySelector('.art-desc')?.value?.trim();
-    const cant = tr.querySelector('.art-cant')?.value || '1';
+  let primerCuotas = '', primerImporte = '';
+  document.querySelectorAll('.art-row').forEach((tr, i) => {
+    const desc   = tr.querySelector('.art-desc')?.value?.trim();
+    const cant   = tr.querySelector('.art-cant')?.value || '1';
+    const cuotas = tr.querySelector('.art-cuotas')?.value?.trim() || '';
+    const imp    = tr.querySelector('.art-imp')?.value?.trim() || '';
     if (desc) arts.push(`${cant}x ${desc}`);
+    if (i === 0 && desc) { primerCuotas = cuotas; primerImporte = imp; }
   });
 
   const payload = {
@@ -724,6 +728,9 @@ async function enviarARiesgos() {
     vendedor : v('vendedor').toUpperCase(),
     resumen  : arts.join(' | '),
     total    : document.getElementById('totalDisplay')?.textContent || '',
+    cuotas   : primerCuotas,
+    importe  : primerImporte,
+    detalle  : arts.join(' | '),
   };
 
   // UI: loading
