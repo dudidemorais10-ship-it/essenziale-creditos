@@ -737,7 +737,7 @@ async function enviarARiesgos() {
     await fetch(APPS_SCRIPT_URL, {
       method : 'POST',
       mode   : 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain' },
       body   : JSON.stringify(payload),
     });
     // no-cors devuelve respuesta opaca — si no hubo error de red, se registró OK
