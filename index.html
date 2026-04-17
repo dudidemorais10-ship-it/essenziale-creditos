@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solicitud de Crédito — Essenziale</title>
+<style>
+/* ================================================
+   VARIABLES & RESET
+================================================ */
+:root {
+  --red: #c0392b;
+  --red-dark: #922b21;
+  --dark: #1c1c2e;
+  --mid: #2d2d44;
+  --border: #dee2e6;
+  --input-bg: #fff;
+  --label-color: #6c757d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ================================================
+   PRINT ONLY / SCREEN ONLY
+================================================ */
+@media screen { .print-only { display: none !important; } }
+@media print  { .screen-only { display: none !important; }
+                .print-only  { display: block; } }
+
+/* ================================================
+   SCREEN — GLOBAL
+================================================ */
+@media screen {
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #eceff4;
+  color: #222;
+  min-height: 100vh;
+}
+
+/* ---- NAVBAR ---- */
+.navbar {
+  background: var(--dark);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,.4);
+}
+.nav-brand { display:flex; align-items:center; gap:10px; }
+.nav-logo-text { font-size:1.25rem; font-weight:900; color:var(--red); font-style:italic; letter-spacing:-0.5px; }
+.nav-logo-sub  { font-size:.58rem; color:#888; letter-spacing:2px; text-transform:uppercase; }
+.nav-right { display:flex; gap:10px; align-items:center; }
+.nav-label { color:#aaa; font-size:.8rem; }
+
+/* ---- BUTTONS ---- */
+.btn {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:8px 18px; border:none; border-radius:7px;
+  cursor:pointer; font-size:.85rem; font-weight:600;
+  transition: all .15s; white-space:nowrap;
+}
+.btn-sm { padding:5px 11px; font-size:.75rem; border-radius:5px; }
+.btn-primary { background:var(--red); color:#fff; }
+.btn-primary:hover { background:var(--red-dark); transform:translateY(-1px); box-shadow:0 3px 8px rgba(192,57,43,.35); }
+.btn-secondary { background:#495057; color:#fff; }
+.btn-secondary:hover { background:#343a40; }
+.btn-ghost { background:transparent; color:#aaa; border:1px solid #444; }
+.btn-ghost:hover { background:#333; color:#fff; }
+.btn-danger { background:#e74c3c; color:#fff; }
+.btn-danger:hover { background:#c0392b; }
+.btn-print { background:var(--red); color:#fff; padding:12px 32px; font-size:1rem; border-radius:8px; }
+.btn-print:hover { background:var(--red-dark); transform:translateY(-1px); box-shadow:0 4px 14px rgba(192,57,43,.4); }
+.btn-riesgos { background:#1a6e3c; color:#fff; padding:12px 28px; font-size:1rem; border-radius:8px; }
+.btn-riesgos:hover { background:#145c32; transform:translateY(-1px); box-shadow:0 4px 14px rgba(26,110,60,.4); }
+.btn-riesgos:disabled { background:#555; cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+  padding:14px 28px; border-radius:10px; font-size:.95rem; font-weight:600;
+  color:#fff; z-index:9999; box-shadow:0 6px 24px rgba(0,0,0,.3);
+  transition: opacity .3s, bottom .3s;
+  white-space:nowrap;
+}
+.toast.hidden   { opacity:0; pointer-events:none; bottom:10px; }
+.toast.success  { background:#1a6e3c; }
+.toast.error    { background:#c0392b; }
+.toast.loading  { background:#2c3e50; }
+
+/* ---- LAYOUT ---- */
+.container { max-width:980px; margin:28px auto; padding:0 16px 40px; }
+
+/* ---- CARDS ---- */
+.card {
+  background:#fff; border-radius:12px; padding:22px 26px;
+  margin-bottom:18px; box-shadow:0 1px 4px rgba(0,0,0,.07);
+  border:1px solid #e8eaed;
+}
+.card-title {
+  font-size:.72rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:1.2px; color:var(--red);
+  border-bottom:2px solid var(--red); padding-bottom:7px; margin-bottom:18px;
+  display:flex; align-items:center; gap:8px;
+}
+.card-title .dot { width:8px; height:8px; background:var(--red); border-radius:50%; }
+
+/* ---- SPLIT CARD ---- */
+.split-card {
+  background:#fff; border-radius:12px;
+  margin-bottom:18px; box-shadow:0 1px 4px rgba(0,0,0,.07);
+  border:1px solid #e8eaed; overflow:hidden;
+}
+.split-header { display:grid; grid-template-columns:1fr 1fr; }
+.split-header .sh { padding:11px 22px; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#fff; }
+.split-header .sh:first-child { background:var(--red); }
+.split-header .sh:last-child  { background:var(--red-dark); }
+.split-toggle {
+  display:flex; align-items:center; gap:9px;
+  padding:9px 22px; background:#fef2f2; border-bottom:1px solid #fecaca;
+  font-size:.8rem; color:#888;
+}
+.split-toggle input[type=checkbox] { width:15px; height:15px; accent-color:var(--red); cursor:pointer; }
+.split-toggle label { cursor:pointer; }
+.split-body { display:grid; grid-template-columns:1fr 1fr; }
+.split-col { padding:18px 22px; border-right:1px solid var(--border); }
+.split-col:last-child { border-right:none; }
+.split-col.disabled { opacity:.35; pointer-events:none; }
+
+/* ---- FORM FIELDS ---- */
+.field { margin-bottom:13px; }
+.field:last-child { margin-bottom:0; }
+.field label { display:block; font-size:.68rem; font-weight:700; color:var(--label-color); text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px; }
+.field input, .field select {
+  width:100%; padding:8px 11px; border:1px solid #cdd0d4;
+  border-radius:6px; font-size:.875rem; color:#222; background:var(--input-bg);
+  transition: border-color .15s, box-shadow .15s;
+}
+.field input:focus, .field select:focus { outline:none; border-color:var(--red); box-shadow:0 0 0 3px rgba(192,57,43,.1); }
+.field input::placeholder { color:#bbb; }
+
+/* ---- GRIDS ---- */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+
+/* ---- HEADER INFO BAR ---- */
+.info-bar {
+  background:#fff; border-radius:12px; padding:16px 22px; margin-bottom:18px;
+  box-shadow:0 1px 4px rgba(0,0,0,.07); border:1px solid #e8eaed;
+  display:flex; gap:20px; align-items:flex-end;
+}
+.info-bar .field { margin:0; flex:1; }
+.info-bar .field:first-child { flex:2; }
+
+/* ---- TABLES (refs & art) ---- */
+.data-table { width:100%; border-collapse:collapse; font-size:.84rem; }
+.data-table th {
+  background:#f1f3f5; font-size:.67rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:.6px; color:#555; padding:8px 10px;
+  border:1px solid var(--border); text-align:left;
+}
+.data-table td { padding:3px 3px; border:1px solid var(--border); }
+.data-table td input {
+  width:100%; border:none; padding:6px 9px; font-size:.84rem;
+  background:transparent; color:#222;
+}
+.data-table td input:focus { outline:none; background:#fff8f0; border-radius:3px; }
+.data-table .del-btn { text-align:center; padding:3px 5px; }
+
+.art-total-row td { background:#f8f9fa; font-weight:700; font-size:.95rem; padding:10px 12px; }
+.total-amount { color:var(--red); font-size:1.1rem; }
+
+/* ---- ACTION BAR ---- */
+.action-bar { display:flex; gap:12px; justify-content:flex-end; padding-top:6px; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width:680px) {
+  .split-body, .split-header { grid-template-columns:1fr; }
+  .g2, .g3 { grid-template-columns:1fr; }
+  .info-bar { flex-direction:column; gap:10px; }
+}
+} /* end @media screen */
+
+/* ================================================
+   PRINT DOCUMENT
+================================================ */
+@media print {
+* { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+body { font-family:Arial, Helvetica, sans-serif; font-size:8.5pt; color:#000; background:#fff; }
+@page { size:A4 portrait; margin:12mm 14mm 10mm; }
+
+.print-doc { width:100%; }
+
+/* --- Header --- */
+.ph-row {
+  display:flex; justify-content:space-between; align-items:center;
+  border-bottom:2pt solid #000; padding-bottom:4mm; margin-bottom:4mm;
+}
+.ph-logo .logo-brand { font-size:18pt; font-weight:900; color:#c0392b; font-style:italic; letter-spacing:-1px; }
+.ph-logo .logo-sub   { font-size:5.5pt; letter-spacing:2.5px; color:#888; text-transform:uppercase; margin-top:1pt; }
+.ph-title { text-align:center; flex:1; }
+.ph-title .cred-title { font-size:22pt; font-weight:900; color:#c0392b; letter-spacing:5px; }
+.ph-meta { font-size:8pt; text-align:right; line-height:1.7; white-space:nowrap; }
+.ph-meta strong { display:inline-block; width:22mm; text-align:right; margin-right:2mm; }
+
+/* --- Section titles --- */
+.ps-title { font-size:9pt; font-weight:900; text-decoration:underline; margin:3mm 0 2mm; }
+
+/* --- Two-col grid --- */
+.p2col { display:grid; grid-template-columns:1fr 1fr; gap:3mm; margin-bottom:2mm; }
+
+/* --- Field rows --- */
+.pbox { border:0.5pt solid #bbb; padding:2mm 3mm; }
+.pf { display:flex; align-items:flex-end; min-height:5.5mm; border-bottom:0.4pt dotted #ccc; padding-bottom:0.8mm; margin-bottom:0.8mm; font-size:8pt; }
+.pf:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+.pf-lbl { font-weight:700; font-size:7pt; white-space:nowrap; min-width:28mm; color:#333; }
+.pf-val { flex:1; border-bottom:0.5pt solid #000; min-height:3.5mm; padding-left:1mm; font-size:8pt; }
+
+/* --- Section label bar --- */
+.pbar {
+  background:#eee; font-size:7pt; font-weight:700; text-transform:uppercase;
+  letter-spacing:.8px; padding:1.5mm 3mm; margin:3mm 0 1.5mm;
+  border-left:2.5pt solid #c0392b;
+}
+.pbar-red { background:#c0392b; color:#fff; letter-spacing:1px; padding:2mm 3mm; border-left:none; }
+
+/* --- Tables --- */
+.pt { width:100%; border-collapse:collapse; font-size:8pt; margin-bottom:2mm; }
+.pt th {
+  background:#c0392b; color:#fff; font-size:7pt; font-weight:700;
+  text-transform:uppercase; padding:2mm 2.5mm; border:0.5pt solid #999;
+  text-align:left;
+}
+.pt td { padding:1.8mm 2.5mm; border:0.5pt solid #ccc; min-height:6mm; vertical-align:middle; }
+.pt .tr-total td { background:#f0f0f0; font-weight:700; font-size:9pt; }
+.pt .tr-total .lbl-total { text-align:right; font-size:8pt; }
+.pt .tr-total .val-total { color:#c0392b; font-size:10pt; font-weight:900; }
+
+/* --- Signatures --- */
+.psigs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8mm; margin:8mm 0 5mm; }
+.psig .sig-space { height:14mm; border-bottom:0.75pt solid #555; margin-bottom:2mm; }
+.psig .sig-lbl { text-align:center; font-size:8pt; font-weight:700; }
+
+/* --- Legal --- */
+.plegal { font-size:6pt; color:#555; line-height:1.45; border-top:0.5pt solid #bbb; padding-top:2mm; margin-top:2mm; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     SCREEN: FORMULARIO
+================================================================ -->
+<div class="screen-only">
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div>
+        <div class="nav-logo-text">essenziale</div>
+        <div class="nav-logo-sub">todo lo que necesitas</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="nav-label">Formulario de Crédito</span>
+      <button class="btn btn-ghost btn-sm" onclick="resetForm()">↺ Nueva solicitud</button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- INFO GENERAL -->
+    <div class="info-bar">
+      <div class="field">
+        <label>Vendedor</label>
+        <input id="vendedor" type="text" placeholder="Nombre del vendedor responsable" />
+      </div>
+      <div class="field" style="max-width:180px">
+        <label>Fecha</label>
+        <input id="fecha" type="date" />
+      </div>
+    </div>
+
+    <!-- SOLICITANTE + CODEUDOR -->
+    <div class="split-card">
+      <div class="split-header">
+        <div class="sh">Datos del Solicitante</div>
+        <div class="sh">Datos del Codeudor / Garante</div>
+      </div>
+      <div class="split-toggle">
+        <input type="checkbox" id="hasCod" onchange="toggleCod(this)" />
+        <label for="hasCod">Incluir codeudor / garante en esta solicitud</label>
+      </div>
+      <div class="split-body">
+
+        <!-- Solicitante -->
+        <div class="split-col">
+          <div class="field"><label>Nombres y Apellidos</label><input id="s_nombre" placeholder="Nombre completo del solicitante" /></div>
+          <div class="g2">
+            <div class="field"><label>Doc. de Identidad (CI)</label><input id="s_ci" placeholder="4.434.184" /></div>
+            <div class="field"><label>Número de Teléfono</label><input id="s_tel" placeholder="595 985 000 000" /></div>
+          </div>
+          <div class="field"><label>Correo Electrónico</label><input id="s_email" type="email" placeholder="correo@ejemplo.com" /></div>
+          <div class="field"><label>Domicilio Particular</label><input id="s_dom" placeholder="Calle y número" /></div>
+          <div class="field"><label>Referencia (cerca de qué)</label><input id="s_ref" placeholder="Referencia del domicilio" /></div>
+          <div class="g2">
+            <div class="field"><label>Barrio</label><input id="s_barrio" placeholder="Barrio" /></div>
+            <div class="field"><label>Ciudad</label><input id="s_ciudad" placeholder="Ciudad" /></div>
+          </div>
+          <div class="field"><label>Lugar de Trabajo</label><input id="s_trabajo" placeholder="Empresa o negocio" /></div>
+          <div class="g3">
+            <div class="field"><label>Cargo</label><input id="s_cargo" placeholder="Cargo" /></div>
+            <div class="field"><label>Antigüedad</label><input id="s_ant" placeholder="3 años" /></div>
+            <div class="field"><label>Ingresos Aprox.</label><input id="s_ingresos" placeholder="Gs. 0.000.000" /></div>
+          </div>
+        </div>
+
+        <!-- Codeudor -->
+        <div class="split-col disabled" id="colCod">
+          <div class="field"><label>Nombres y Apellidos</label><input id="c_nombre" placeholder="Nombre completo del codeudor" /></div>
+          <div class="g2">
+            <div class="field"><label>Doc. de Identidad (CI)</label><input id="c_ci" placeholder="4.434.184" /></div>
+            <div class="field"><label>Número de Teléfono</label><input id="c_tel" placeholder="595 985 000 000" /></div>
+          </div>
+          <div class="field"><label>Correo Electrónico</label><input id="c_email" type="email" placeholder="correo@ejemplo.com" /></div>
+          <div class="field"><label>Domicilio Particular</label><input id="c_dom" placeholder="Calle y número" /></div>
+          <div class="field"><label>Referencia (cerca de qué)</label><input id="c_ref" placeholder="Referencia del domicilio" /></div>
+          <div class="g2">
+            <div class="field"><label>Barrio</label><input id="c_barrio" placeholder="Barrio" /></div>
+            <div class="field"><label>Ciudad</label><input id="c_ciudad" placeholder="Ciudad" /></div>
+          </div>
+          <div class="field"><label>Lugar de Trabajo</label><input id="c_trabajo" placeholder="Empresa o negocio" /></div>
+          <div class="g3">
+            <div class="field"><label>Cargo</label><input id="c_cargo" placeholder="Cargo" /></div>
+            <div class="field"><label>Antigüedad</label><input id="c_ant" placeholder="3 años" /></div>
+            <div class="field"><label>Ingresos Aprox.</label><input id="c_ingresos" placeholder="Gs. 0.000.000" /></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- REFERENCIAS COMERCIALES -->
+    <div class="split-card">
+      <div class="split-header">
+        <div class="sh">Referencias Comerciales — Solicitante</div>
+        <div class="sh">Referencias Comerciales — Codeudor</div>
+      </div>
+      <div class="split-body">
+        <div class="split-col">
+          <div class="field"><label>Firma Comercial</label><input id="s_refcom" placeholder="Nombre de empresa o comercio" /></div>
+        </div>
+        <div class="split-col disabled" id="colCodCom">
+          <div class="field"><label>Firma Comercial</label><input id="c_refcom" placeholder="Nombre de empresa o comercio" /></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REFERENCIAS PERSONALES -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Referencias Personales del Solicitante <span style="font-weight:400;color:#aaa;font-size:.65rem;text-transform:none;letter-spacing:0">(mínimo 2 parientes)</span></div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:46%">Nombre completo</th>
+            <th style="width:28%">Número de teléfono</th>
+            <th style="width:20%">Relación</th>
+            <th style="width:6%"></th>
+          </tr>
+        </thead>
+        <tbody id="refTbody"></tbody>
+      </table>
+      <div style="margin-top:10px">
+        <button class="btn btn-secondary btn-sm" onclick="addRefRow()">+ Agregar referencia</button>
+      </div>
+    </div>
+
+    <!-- ARTÍCULOS -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Artículos</div>
+      <table class="data-table" id="artTable">
+        <thead>
+          <tr>
+            <th style="width:6%">Cant.</th>
+            <th style="width:41%">Artículo / Descripción</th>
+            <th style="width:13%">Ent. Inicial</th>
+            <th style="width:9%">Cuotas</th>
+            <th style="width:15%">Importe / cuota</th>
+            <th style="width:10%">Vencimiento</th>
+            <th style="width:6%"></th>
+          </tr>
+        </thead>
+        <tbody id="artTbody"></tbody>
+        <tfoot>
+          <tr class="art-total-row">
+            <td colspan="4" style="text-align:right; padding:10px 12px; color:#555">TOTAL OPERACIÓN:</td>
+            <td colspan="3" style="padding:10px 12px"><span class="total-amount" id="totalDisplay">Gs. 0</span></td>
+          </tr>
+        </tfoot>
+      </table>
+      <div style="margin-top:10px">
+        <button class="btn btn-secondary btn-sm" onclick="addArtRow()">+ Agregar artículo</button>
+      </div>
+    </div>
+
+    <!-- ACTION BAR -->
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="resetForm()">Limpiar formulario</button>
+      <button class="btn btn-print" onclick="generateAndPrint()">🖨 Generar e Imprimir</button>
+      <button class="btn btn-riesgos" id="btnRiesgos" onclick="enviarARiesgos()">
+        <span id="riesgosIcon">📤</span> <span id="riesgosLabel">Enviar a Riesgos</span>
+      </button>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast hidden"></div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     PRINT: DOCUMENTO
+================================================================ -->
+<div class="print-only">
+  <div class="print-doc">
+
+    <!-- HEADER -->
+    <div class="ph-row">
+      <div class="ph-logo">
+        <div class="logo-brand">essenziale</div>
+        <div class="logo-sub">todo lo que necesitas</div>
+      </div>
+      <div class="ph-title">
+        <div class="cred-title">CRÉDITO</div>
+      </div>
+      <div class="ph-meta">
+        <strong>VENDEDOR:</strong> <span id="p_vendedor"></span><br>
+        <strong>FECHA:</strong> <span id="p_fecha"></span>
+      </div>
+    </div>
+
+    <!-- SECCIÓN SOLICITANTE / CODEUDOR -->
+    <div class="p2col" style="margin-bottom:0">
+      <div class="ps-title">Datos del Solicitante:</div>
+      <div class="ps-title">Datos del Codeudor:</div>
+    </div>
+
+    <!-- BLOQUE 1: Nombres, CI, Tel, Email -->
+    <div class="p2col">
+      <div class="pbox">
+        <div class="pf"><span class="pf-lbl">Nombres y Apellidos:</span><span class="pf-val" id="p_s_nombre"></span></div>
+        <div class="pf"><span class="pf-lbl">Doc. Identidad:</span><span class="pf-val" id="p_s_ci"></span></div>
+        <div class="pf"><span class="pf-lbl">Número de teléfono:</span><span class="pf-val" id="p_s_tel"></span></div>
+        <div class="pf"><span class="pf-lbl">Correo Electrónico:</span><span class="pf-val" id="p_s_email"></span></div>
+      </div>
+      <div class="pbox">
+        <div class="pf"><span class="pf-lbl">Nombres y Apellidos:</span><span class="pf-val" id="p_c_nombre"></span></div>
+        <div class="pf"><span class="pf-lbl">Doc. Identidad:</span><span class="pf-val" id="p_c_ci"></span></div>
+        <div class="pf"><span class="pf-lbl">Número de teléfono:</span><span class="pf-val" id="p_c_tel"></span></div>
+        <div class="pf"><span class="pf-lbl">Correo Electrónico:</span><span class="pf-val" id="p_c_email"></span></div>
+      </div>
+    </div>
+
+    <!-- BLOQUE 2: Domicilio -->
+    <div class="p2col">
+      <div class="pbox">
+        <div class="pf"><span class="pf-lbl">Domicilio Part.:</span><span class="pf-val" id="p_s_dom"></span></div>
+        <div class="pf"><span class="pf-lbl">Referencia (cerca de):</span><span class="pf-val" id="p_s_ref"></span></div>
+        <div class="pf"><span class="pf-lbl">Barrio:</span><span class="pf-val" id="p_s_barrio"></span></div>
+        <div class="pf"><span class="pf-lbl">Ciudad:</span><span class="pf-val" id="p_s_ciudad"></span></div>
+      </div>
+      <div class="pbox">
+        <div class="pf"><span class="pf-lbl">Domicilio Part.:</span><span class="pf-val" id="p_c_dom"></span></div>
+        <div class="pf"><span class="pf-lbl">Referencia (cerca de):</span><span class="pf-val" id="p_c_ref"></span></div>
+        <div class="pf"><span class="pf-lbl">Barrio:</span><span class="pf-val" id="p_c_barrio"></span></div>
+        <div class="pf"><span class="pf-lbl">Ciudad:</span><span class="pf-val" id="p_c_ciudad"></span></div>
+      </div>
+    </div>
+
+    <!-- BLOQUE 3: Trabajo -->
+    <div class="p2col">
+      <div class="pbox">
+        <div class="pf"><span class="pf-lbl">Lugar de Trabajo:</span><span class="pf-val" id="p_s_trabajo"></span></div>
+        <div class="pf"><span class="pf-lbl">Cargo:</span><span class="pf-val" id="p_s_cargo"></span></div>
+        <div class="pf"><span class="pf-lbl">Antigüedad:</span><span class="pf-val" id="p_s_ant"></span></div>
+        <div class="pf"><span class="pf-lbl">Ingresos Aproximados:</span><span class="pf-val" id="p_s_ingresos"></span></div>
+      </div>
+      <div class="pbox">
+        <div class="pf"><span class="pf-lbl">Lugar de Trabajo:</span><span class="pf-val" id="p_c_trabajo"></span></div>
+        <div class="pf"><span class="pf-lbl">Cargo:</span><span class="pf-val" id="p_c_cargo"></span></div>
+        <div class="pf"><span class="pf-lbl">Antigüedad:</span><span class="pf-val" id="p_c_ant"></span></div>
+        <div class="pf"><span class="pf-lbl">Ingresos Aproximados:</span><span class="pf-val" id="p_c_ingresos"></span></div>
+      </div>
+    </div>
+
+    <!-- REF COMERCIALES -->
+    <div class="p2col" style="margin-top:3mm">
+      <div>
+        <div class="pbar">Referencias Comerciales Solicitante</div>
+        <div class="pbox" style="min-height:10mm">
+          <div class="pf"><span class="pf-lbl">Firma Comercial:</span><span class="pf-val" id="p_s_refcom"></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="pbar">Referencias Comerciales Codeudor</div>
+        <div class="pbox" style="min-height:10mm">
+          <div class="pf"><span class="pf-lbl">Firma Comercial:</span><span class="pf-val" id="p_c_refcom"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REF PERSONALES -->
+    <div class="pbar" style="margin-top:3mm">Referencias Personales Solicitante (Dos Parientes)</div>
+    <table class="pt">
+      <thead>
+        <tr>
+          <th style="width:50%">Nombre</th>
+          <th style="width:28%">Número de Teléfono</th>
+          <th style="width:22%">Relación</th>
+        </tr>
+      </thead>
+      <tbody id="p_refBody"></tbody>
+    </table>
+
+    <!-- ARTÍCULOS -->
+    <table class="pt" style="margin-top:2mm">
+      <thead>
+        <tr>
+          <th style="width:7%">Cant.</th>
+          <th style="width:44%">Artículo</th>
+          <th style="width:13%">Ent. Inicial</th>
+          <th style="width:10%">Cuotas</th>
+          <th style="width:15%">Importe</th>
+          <th style="width:11%">Venc.</th>
+        </tr>
+      </thead>
+      <tbody id="p_artBody"></tbody>
+      <tfoot>
+        <tr class="tr-total">
+          <td colspan="4" class="lbl-total">TOTAL OPERACIÓN:</td>
+          <td colspan="2" class="val-total" id="p_total"></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- FIRMAS -->
+    <div class="psigs">
+      <div class="psig"><div class="sig-space"></div><div class="sig-lbl">Firma Solicitante</div></div>
+      <div class="psig"><div class="sig-space"></div><div class="sig-lbl">Firma Vendedor</div></div>
+      <div class="psig"><div class="sig-space"></div><div class="sig-lbl">Firma Garante</div></div>
+    </div>
+
+    <!-- LEGAL -->
+    <div class="plegal">
+      Adjunto fotocopia de Cédula Identidad y de Conformidad a las Leyes N° 1682/01 Y 1969/02 Autorizo suficientemente a comercio de baterías y radiadores S.A. a contactar con mis referencias para que por cuenta propia o a través de empresas especializadas pueda recabar información referente a mi / nuestra situación patrimonial, solvencia económica o el cumplimiento de mis / nuestras obligaciones comerciales, como así también a solicitar los comprobantes de la verificación de la (s) finca (s) y otros datos por mi / nosotros proveídos a fin de realizar el análisis del crédito. Afirmo, que todos los datos son fidedignos con las implicancias legales de esta afirmación.
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('fecha').value = new Date().toISOString().slice(0,10);
+  addRefRow(); addRefRow(); addRefRow();
+  addArtRow(); addArtRow(); addArtRow(); addArtRow();
+});
+
+// ===== TOGGLE CODEUDOR =====
+function toggleCod(cb) {
+  const on = cb.checked;
+  document.getElementById('colCod').classList.toggle('disabled', !on);
+  document.getElementById('colCodCom').classList.toggle('disabled', !on);
+}
+
+// ===== REFS PERSONALES =====
+function addRefRow() {
+  const tr = document.createElement('tr');
+  tr.className = 'ref-row';
+  tr.innerHTML = `
+    <td><input type="text" class="ref-nombre" placeholder="Nombre completo" /></td>
+    <td><input type="text" class="ref-tel"    placeholder="0981 000 000" /></td>
+    <td><input type="text" class="ref-rel"    placeholder="Tía, Primo…" /></td>
+    <td class="del-btn"><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">✕</button></td>
+  `;
+  document.getElementById('refTbody').appendChild(tr);
+}
+
+// ===== ARTÍCULOS =====
+function addArtRow() {
+  const tr = document.createElement('tr');
+  tr.className = 'art-row';
+  tr.innerHTML = `
+    <td><input type="number" class="art-cant"   value="1" min="1" style="text-align:center" /></td>
+    <td><input type="text"   class="art-desc"   placeholder="Descripción del artículo" /></td>
+    <td><input type="text"   class="art-ent"    placeholder="Gs. 0" oninput="calcTotal()" /></td>
+    <td><input type="number" class="art-cuotas" placeholder="18" min="1" oninput="calcTotal()" /></td>
+    <td><input type="text"   class="art-imp"    placeholder="Gs. 285.000" oninput="calcTotal()" /></td>
+    <td><input type="text"   class="art-venc"   placeholder="may-26" /></td>
+    <td class="del-btn"><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove(); calcTotal()">✕</button></td>
+  `;
+  document.getElementById('artTbody').appendChild(tr);
+}
+
+// ===== CALC TOTAL =====
+function calcTotal() {
+  let total = 0;
+  document.querySelectorAll('.art-row').forEach(tr => {
+    const ent    = parseInt((tr.querySelector('.art-ent')?.value    || '').replace(/[^0-9]/g, '')) || 0;
+    const imp    = parseInt((tr.querySelector('.art-imp')?.value    || '').replace(/[^0-9]/g, '')) || 0;
+    const cuotas = parseInt( tr.querySelector('.art-cuotas')?.value || 0) || 0;
+    total += ent + (imp * cuotas);
+  });
+  document.getElementById('totalDisplay').textContent = 'Gs. ' + total.toLocaleString('es-PY');
+  return total;
+}
+
+// ===== FORMAT DATE =====
+function fmtDate(val) {
+  if (!val) return '';
+  const [y,m,d] = val.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ===== GENERATE & PRINT =====
+function generateAndPrint() {
+  const v = id => document.getElementById(id)?.value?.trim() || '';
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  // Header
+  set('p_vendedor', v('vendedor'));
+  set('p_fecha',    fmtDate(v('fecha')));
+
+  // Solicitante
+  ['s_nombre','s_ci','s_tel','s_email','s_dom','s_ref','s_barrio','s_ciudad','s_trabajo','s_cargo','s_ant','s_ingresos','s_refcom'].forEach(f => set('p_'+f, v(f)));
+
+  // Codeudor
+  ['c_nombre','c_ci','c_tel','c_email','c_dom','c_ref','c_barrio','c_ciudad','c_trabajo','c_cargo','c_ant','c_ingresos','c_refcom'].forEach(f => set('p_'+f, v(f)));
+
+  // Referencias personales
+  const refBody = document.getElementById('p_refBody');
+  refBody.innerHTML = '';
+  document.querySelectorAll('.ref-row').forEach(tr => {
+    const nombre = tr.querySelector('.ref-nombre')?.value || '';
+    const tel    = tr.querySelector('.ref-tel')?.value    || '';
+    const rel    = tr.querySelector('.ref-rel')?.value    || '';
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${nombre}</td><td>${tel}</td><td>${rel}</td>`;
+    refBody.appendChild(row);
+  });
+
+  // Artículos
+  const artBody = document.getElementById('p_artBody');
+  artBody.innerHTML = '';
+  let total = 0;
+  document.querySelectorAll('.art-row').forEach(tr => {
+    const cant   = tr.querySelector('.art-cant')?.value   || '1';
+    const desc   = tr.querySelector('.art-desc')?.value   || '';
+    const ent    = tr.querySelector('.art-ent')?.value    || '';
+    const cuotas = tr.querySelector('.art-cuotas')?.value || '';
+    const imp    = tr.querySelector('.art-imp')?.value    || '';
+    const venc   = tr.querySelector('.art-venc')?.value   || '';
+    if (!desc && !imp && !ent) return; // skip empty
+    const entNum    = parseInt((ent).replace(/[^0-9]/g,'')) || 0;
+    const impNum    = parseInt((imp).replace(/[^0-9]/g,'')) || 0;
+    const cuotasNum = parseInt(cuotas) || 0;
+    total += entNum + (impNum * cuotasNum);
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td style="text-align:center">${cant}</td>
+      <td>${desc}</td>
+      <td>${ent}</td>
+      <td style="text-align:center">${cuotas}</td>
+      <td>${imp}</td>
+      <td>${venc}</td>
+    `;
+    artBody.appendChild(row);
+  });
+  set('p_total', 'Gs. ' + total.toLocaleString('es-PY'));
+
+  window.print();
+}
+
+// ===== CONFIG RIESGOS =====
+// Pegá aquí la URL que genera Apps Script al publicar como Web App
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIwWX25CuXcPI4TuAJ_n2IrTpw9D6xxKuJxSLHEj0XNLaeWQlnjbk_xpagKe8sGUs/exec';
+
+// ===== TOAST =====
+function showToast(msg, tipo = 'loading', duracion = 0) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + tipo;
+  if (duracion > 0) setTimeout(() => { t.className = 'toast hidden'; }, duracion);
+}
+
+// ===== ENVIAR A RIESGOS =====
+async function enviarARiesgos() {
+  if (APPS_SCRIPT_URL === 'PEGAR_URL_AQUI') {
+    showToast('⚠ Configurá primero la URL del Apps Script en el archivo HTML', 'error', 5000);
+    return;
+  }
+
+  const v = id => document.getElementById(id)?.value?.trim() || '';
+
+  if (!v('s_nombre')) { showToast('⚠ Completá al menos el nombre del solicitante', 'error', 4000); return; }
+  if (!v('vendedor'))  { showToast('⚠ Completá el nombre del vendedor', 'error', 4000); return; }
+
+  // Armar resumen de artículos
+  const arts = [];
+  document.querySelectorAll('.art-row').forEach(tr => {
+    const desc = tr.querySelector('.art-desc')?.value?.trim();
+    const cant = tr.querySelector('.art-cant')?.value || '1';
+    if (desc) arts.push(`${cant}x ${desc}`);
+  });
+
+  const payload = {
+    fecha    : fmtDate(v('fecha')),
+    nombre   : v('s_nombre').toUpperCase(),
+    ci       : v('s_ci'),
+    telefono : v('s_tel'),
+    c_nombre : v('c_nombre').toUpperCase(),
+    c_ci     : v('c_ci'),
+    vendedor : v('vendedor').toUpperCase(),
+    resumen  : arts.join(' | '),
+    total    : document.getElementById('totalDisplay')?.textContent || '',
+  };
+
+  // UI: loading
+  const btn = document.getElementById('btnRiesgos');
+  btn.disabled = true;
+  document.getElementById('riesgosIcon').textContent  = '⏳';
+  document.getElementById('riesgosLabel').textContent = 'Enviando…';
+  showToast('⏳ Enviando datos a Riesgos…', 'loading');
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method : 'POST',
+      mode   : 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify(payload),
+    });
+    // no-cors devuelve respuesta opaca — si no hubo error de red, se registró OK
+    showToast('✅ Enviado a Riesgos correctamente', 'success', 5000);
+    document.getElementById('riesgosIcon').textContent  = '✅';
+    document.getElementById('riesgosLabel').textContent = 'Enviado a Riesgos';
+    btn.style.background = '#145c32';
+  } catch (err) {
+    showToast('❌ Error de conexión. Verificá tu internet e intentá de nuevo.', 'error', 6000);
+    btn.disabled = false;
+    document.getElementById('riesgosIcon').textContent  = '📤';
+    document.getElementById('riesgosLabel').textContent = 'Enviar a Riesgos';
+  }
+}
+
+// ===== RESET =====
+function resetForm() {
+  if (!confirm('¿Limpiar todo el formulario y comenzar una nueva solicitud?')) return;
+  document.querySelectorAll('#formView input, .screen-only input').forEach(el => {
+    if (el.type === 'checkbox') el.checked = false;
+    else if (el.type === 'date') el.value = new Date().toISOString().slice(0,10);
+    else if (el.type === 'number') el.value = el.classList.contains('art-cant') ? '1' : '';
+    else el.value = '';
+  });
+  document.getElementById('colCod').classList.add('disabled');
+  document.getElementById('colCodCom').classList.add('disabled');
+  document.getElementById('refTbody').innerHTML = '';
+  document.getElementById('artTbody').innerHTML = '';
+  addRefRow(); addRefRow(); addRefRow();
+  addArtRow(); addArtRow(); addArtRow(); addArtRow();
+  calcTotal();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
