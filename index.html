@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -186,9 +186,20 @@ body {
    PRINT DOCUMENT
 ================================================ */
 @media print {
-* { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+* {
+  -webkit-print-color-adjust:exact !important;
+  print-color-adjust:exact !important;
+  user-select:text !important;
+  -webkit-user-select:text !important;
+  -moz-user-select:text !important;
+  -ms-user-select:text !important;
+}
 body { font-family:Arial, Helvetica, sans-serif; font-size:8.5pt; color:#000; background:#fff; }
 @page { size:A4 portrait; margin:7mm 11mm 7mm; }
+
+/* Texto seleccionable y copiable en el PDF resultante */
+.print-doc, .print-doc * { color:#000 !important; }
+.pf-val, .pt td, .ph-meta span { -webkit-user-select:text !important; user-select:text !important; }
 
 .print-doc { width:100%; }
 
@@ -403,11 +414,14 @@ body { font-family:Arial, Helvetica, sans-serif; font-size:8.5pt; color:#000; ba
     <!-- ACTION BAR -->
     <div class="action-bar">
       <button class="btn btn-secondary" onclick="resetForm()">Limpiar formulario</button>
-      <button class="btn btn-print" onclick="generateAndPrint()">🖨 Generar e Imprimir</button>
+      <button class="btn btn-print" onclick="generateAndPrint()" title="Imprime o guarda como PDF. El texto del PDF será seleccionable y copiable.">🖨 Generar e Imprimir / PDF</button>
       <button class="btn btn-riesgos" id="btnRiesgos" onclick="enviarARiesgos()">
         <span id="riesgosIcon">📤</span> <span id="riesgosLabel">Enviar a Riesgos</span>
       </button>
     </div>
+    <p style="text-align:right; font-size:.75rem; color:#666; margin-top:6px;">
+      💡 Para PDF copiable: en el diálogo de impresión elegí <b>"Guardar como PDF"</b> (Chrome / Edge). Evitá "Microsoft Print to PDF" o capturas de pantalla.
+    </p>
 
     <!-- TOAST NOTIFICATION -->
     <div id="toast" class="toast hidden"></div>
